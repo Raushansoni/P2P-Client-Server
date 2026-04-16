@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#11161F"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:text="Receiver idle"
+        android:textColor="#E3F2FD"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/credentialsText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:background="#1E2633"
+        android:padding="10dp"
+        android:text="Wi-Fi Direct\nSSID: -\nPassphrase: -\nGO IP: -"
+        android:textColor="#CDE7FF"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btnStartHost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:text="Start Wi-Fi Direct Host" />
+
+    <Button
+        android:id="@+id/btnStopHost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Stop Wi-Fi Direct Host" />
+
+    <Button
+        android:id="@+id/btnStartUdp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="Start UDP Receiver" />
+
+    <Button
+        android:id="@+id/btnStopUdp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Stop UDP Receiver" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Enable the app accessibility service in Fire TV Settings > Accessibility."
+        android:textColor="#B0BEC5"
+        android:textSize="13sp" />
+
+</LinearLayout>

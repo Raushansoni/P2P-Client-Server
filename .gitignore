@@ -1,0 +1,34 @@
+# Android/Gradle build outputs
+.gradle/
+build/
+*/build/
+
+# Local environment
+local.properties
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+
+# APK / AAB artifacts
+*.apk
+*.aab
+*.ap_
+output-metadata.json
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local diagnostics and captured UI dumps
+evidence/
+logs/
+test-results/
+firetv_logs.txt
+pc-live.xml
+pc-live2.xml
+firetv-*.xml
+phone-*.xml
+phoneclient-ui-live.xml
+phone-live-*.xml
