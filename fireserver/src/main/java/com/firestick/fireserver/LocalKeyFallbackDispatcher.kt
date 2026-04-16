@@ -26,30 +26,51 @@ object LocalKeyFallbackDispatcher {
         if ((mask and ControlBits.ACTION_MENU) != 0) dispatchKey(KeyEvent.KEYCODE_MENU)
     }
 
+    fun dispatchKeyCode(keyCode: Int) {
+        dispatchKey(keyCode)
+    }
+
     private fun dispatchKey(keyCode: Int) {
         workerHandler.post {
             Log.i(TAG, "Fallback injecting keyCode=$keyCode")
 
+            // Try Instrumentation first
             val instrumentationOk = runCatching {
                 instrumentation.sendKeyDownUpSync(keyCode)
+            }.onSuccess {
+                Log.i(TAG, "Instrumentation.sendKeyDownUpSync($keyCode) succeeded")
+            }.onFailure { ex ->
+                Log.w(TAG, "Instrumentation.sendKeyDownUpSync($keyCode) failed: ${ex.message}")
             }.isSuccess
 
             if (instrumentationOk) {
                 return@post
             }
 
-            // Some Fire OS builds block Instrumentation for non-system apps.
+            // Fire TV launcher may block Instrumentation. Try shell command with delay
             val shellOk = runCatching {
+                Log.i(TAG, "Attempting shell fallback: /system/bin/input keyevent $keyCode")
                 val process = ProcessBuilder("/system/bin/input", "keyevent", keyCode.toString())
                     .redirectErrorStream(true)
                     .start()
-                val exitCode = process.waitFor()
-                exitCode == 0
+                process.waitFor()  // Wait up to default timeout
+                val exitCode = process.exitValue()
+                if (exitCode == 0) {
+                    Log.i(TAG, "Shell keyevent command succeeded for keyCode=$keyCode")
+                    true
+                } else {
+                    Log.w(TAG, "Shell keyevent command failed with exit code=$exitCode for keyCode=$keyCode")
+                    false
+                }
+            }.onFailure { ex ->
+                Log.w(TAG, "Shell command execution failed: ${ex.message}")
             }.getOrDefault(false)
 
-            if (!shellOk) {
-                Log.w(TAG, "Fallback key injection failed for keyCode=$keyCode")
+            if (shellOk) {
+                return@post
             }
+
+            Log.e(TAG, "FAILED: All key injection methods failed for keyCode=$keyCode - Accessibility Service may not be enabled")
         }
     }
 }

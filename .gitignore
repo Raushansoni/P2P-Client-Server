@@ -32,3 +32,13 @@ firetv-*.xml
 phone-*.xml
 phoneclient-ui-live.xml
 phone-live-*.xml
+
+# Local scratch documentation and screenshot captures
+P2P_CODEBASE_INDEX.md
+android_phone_*.png
+phone_capture_*.png
+phoneclient_*.png
+controller_*.png
+xyab_*.png
+crashfix_*.png
+round_buttons.png

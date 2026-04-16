@@ -28,6 +28,11 @@ class WifiDirectClientManager(
     private val peers = ArrayList<WifiP2pDevice>(16)
     private var receiverRegistered = false
 
+    data class PeerEntry(
+        val name: String,
+        val address: String
+    )
+
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(ctx: Context, intent: Intent) {
             when (intent.action) {
@@ -53,6 +58,18 @@ class WifiDirectClientManager(
         if (!receiverRegistered) return
         runCatching { context.unregisterReceiver(receiver) }
         receiverRegistered = false
+    }
+
+    fun disconnect() {
+        manager.removeGroup(channel, object : WifiP2pManager.ActionListener {
+            override fun onSuccess() {
+                listener.onDisconnected("P2P disconnected")
+            }
+
+            override fun onFailure(reason: Int) {
+                listener.onError("Disconnect failed: ${reasonToText(reason)} ($reason)")
+            }
+        })
     }
 
     @RequiresPermission(anyOf = [android.Manifest.permission.NEARBY_WIFI_DEVICES, android.Manifest.permission.ACCESS_FINE_LOCATION])
@@ -113,6 +130,41 @@ class WifiDirectClientManager(
                 performConnect(config, target.deviceName, preferred == null, silentIfBusy)
             }
         })
+    }
+
+    @RequiresPermission(anyOf = [android.Manifest.permission.NEARBY_WIFI_DEVICES, android.Manifest.permission.ACCESS_FINE_LOCATION])
+    fun connectToPeer(
+        peerAddress: String,
+        silentIfBusy: Boolean = false
+    ) {
+        val target = peers.firstOrNull { it.deviceAddress.equals(peerAddress, ignoreCase = true) }
+        if (target == null) {
+            listener.onError("Selected peer is no longer available")
+            return
+        }
+        val config = WifiP2pConfig().apply {
+            deviceAddress = target.deviceAddress
+            groupOwnerIntent = 0
+            wps.setup = WpsInfo.PBC
+        }
+        manager.removeGroup(channel, object : WifiP2pManager.ActionListener {
+            override fun onSuccess() {
+                performConnect(config, target.deviceName, isFallback = false, silentIfBusy = silentIfBusy)
+            }
+
+            override fun onFailure(reason: Int) {
+                performConnect(config, target.deviceName, isFallback = false, silentIfBusy = silentIfBusy)
+            }
+        })
+    }
+
+    fun getPeersSnapshot(): List<PeerEntry> {
+        return peers.map { device ->
+            PeerEntry(
+                name = if (device.deviceName.isNullOrBlank()) "Unknown device" else device.deviceName,
+                address = device.deviceAddress.orEmpty()
+            )
+        }
     }
 
     private fun handleConnectionChanged(intent: Intent) {

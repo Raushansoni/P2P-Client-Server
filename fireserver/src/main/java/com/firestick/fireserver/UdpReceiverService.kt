@@ -45,9 +45,13 @@ class UdpReceiverService : Service() {
         udpServerEngine = UdpServerEngine(
             port = UDP_PORT,
             onMask = { mask ->
-                if (InputBridgeAccessibilityService.isActive()) {
+                val isAccessibilityActive = InputBridgeAccessibilityService.isActive()
+                Log.i(TAG, "Received control mask=$mask, accessibilityActive=$isAccessibilityActive")
+                if (isAccessibilityActive) {
+                    Log.i(TAG, "Using AccessibilityService for mask dispatch")
                     InputBridgeAccessibilityService.dispatchMask(mask)
                 } else {
+                    Log.i(TAG, "Using LocalKeyFallbackDispatcher for mask dispatch")
                     LocalKeyFallbackDispatcher.dispatchMask(mask)
                 }
             },

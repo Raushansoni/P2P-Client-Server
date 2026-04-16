@@ -4,7 +4,7 @@ import android.view.MotionEvent
 import android.view.View
 
 class UltraLowLatencyTouchListener(
-    private val udpClientEngine: UdpClientEngine
+    private val onMaskChanged: (Int) -> Unit
 ) : View.OnTouchListener {
     @Volatile
     private var pressedMask: Int = 0
@@ -17,14 +17,14 @@ class UltraLowLatencyTouchListener(
             MotionEvent.ACTION_DOWN,
             MotionEvent.ACTION_POINTER_DOWN -> {
                 pressedMask = pressedMask or bit
-                udpClientEngine.offerMask(pressedMask, flushImmediately = true)
+                onMaskChanged(pressedMask)
             }
 
             MotionEvent.ACTION_UP,
             MotionEvent.ACTION_POINTER_UP,
             MotionEvent.ACTION_CANCEL -> {
                 pressedMask = pressedMask and bit.inv()
-                udpClientEngine.offerMask(pressedMask, flushImmediately = true)
+                onMaskChanged(pressedMask)
             }
         }
         return true
@@ -36,8 +36,6 @@ class UltraLowLatencyTouchListener(
             R.id.btnDown -> ControlBits.DPAD_DOWN
             R.id.btnLeft -> ControlBits.DPAD_LEFT
             R.id.btnRight -> ControlBits.DPAD_RIGHT
-            R.id.btnA -> ControlBits.ACTION_A
-            R.id.btnB -> ControlBits.ACTION_B
             R.id.btnHome -> ControlBits.ACTION_HOME
             R.id.btnMenu -> ControlBits.ACTION_MENU
             else -> 0
